@@ -1,12 +1,23 @@
 import fs from 'fs';
 import path from 'path';
+import { Resvg } from '@resvg/resvg-js';
 import { renderRouteHtml } from '../src/entry-server';
+import { GUIDE_ARTICLES, TRUST_LEGAL_PAGES, getGuideByPath } from '../src/lib/editorialRegistry';
 import { STATIC_PAGES, getReleasedTools } from '../src/lib/registry';
-import { ToolDefinition } from '../src/lib/types';
-import { validatePublicSiteUrl } from './siteUrl';
+import {
+  getAllIndexablePaths,
+  getRouteSeoMeta,
+  resolveSiteOrigin,
+  RouteSeoMeta,
+} from '../src/lib/siteConfig';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const OG_DIR = path.join(DIST_DIR, 'og');
+
+const NOTO_FONT_FILES = [
+  '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf',
+  '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf',
+].filter((p) => fs.existsSync(p));
 
 function escapeHtmlAttr(str: string): string {
   return str
@@ -25,16 +36,46 @@ function escapeXml(str: string): string {
     .replace(/'/g, '&apos;');
 }
 
+function wrapTextLines(text: string, maxChars: number, maxLines: number): string[] {
+  const words = text.trim().split(/\s+/);
+  const lines: string[] = [];
+  let current = '';
+  for (const w of words) {
+    if (!current) {
+      current = w;
+    } else if ((current + ' ' + w).length <= maxChars) {
+      current += ' ' + w;
+    } else {
+      lines.push(current);
+      current = w;
+      if (lines.length === maxLines) break;
+    }
+  }
+  if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+  if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
+    lines[maxLines - 1] = lines[maxLines - 1].slice(0, Math.max(0, maxChars - 3)).trimEnd() + '...';
+  }
+  return lines;
+}
+
 function renderSocialPreviewSvg(opts: {
   title: string;
   subtitle: string;
   badge: string;
   stats: { label: string; value: string }[];
 }): string {
+  const fontFamily = NOTO_FONT_FILES.length > 0 ? 'Noto Sans, sans-serif' : 'sans-serif';
+  const titleLines = wrapTextLines(opts.title, 34, 2);
+  const subLines = wrapTextLines(opts.subtitle, 68, 2);
   const statsSlice = opts.stats.slice(0, 4);
   const cardW = 250;
   const gap = 24;
   const startX = 72;
+
+  const titleStartY = titleLines.length > 1 ? 202 : 218;
+  const subStartY = titleLines.length > 1 ? 302 : 272;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
@@ -42,139 +83,231 @@ function renderSocialPreviewSvg(opts: {
   <rect x="36" y="36" width="1128" height="558" rx="16" fill="#FFFFFF" stroke="#DCE3E8" stroke-width="2"/>
 
   <!-- Header Brand -->
-  <g transform="translate(72, 76)">
+  <g transform="translate(72, 74)">
     <path d="M22 30L4 21L22 12L40 21L22 30Z" fill="#087B72" fill-opacity="0.22" stroke="#087B72" stroke-width="2"/>
     <path d="M22 38L4 29L22 20L40 29L22 38Z" fill="#5CA49B" fill-opacity="0.45" stroke="#087B72" stroke-width="2"/>
     <path d="M22 24L7 16.5L22 9L37 16.5L22 24Z" fill="#087B72" stroke="#06635C" stroke-width="2"/>
-    <text x="56" y="29" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="26" font-weight="700" fill="#101828">FloorMetric</text>
+    <text x="56" y="31" font-family="${fontFamily}" font-size="28" font-weight="700" fill="#101828">FloorMetric</text>
   </g>
 
-  <text x="1128" y="104" text-anchor="end" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="20" font-weight="600" fill="#087B72">${escapeXml(opts.badge)}</text>
+  <text x="1128" y="106" text-anchor="end" font-family="${fontFamily}" font-size="20" font-weight="700" fill="#087B72">${escapeXml(opts.badge)}</text>
   <line x1="72" y1="142" x2="1128" y2="142" stroke="#DCE3E8" stroke-width="2"/>
 
-  <text x="72" y="218" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="52" font-weight="700" fill="#101828">${escapeXml(opts.title.slice(0, 42))}</text>
-  <text x="72" y="268" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="24" font-weight="400" fill="#475467">${escapeXml(opts.subtitle.slice(0, 82))}</text>
+  ${titleLines
+    .map(
+      (line, idx) =>
+        `<text x="72" y="${titleStartY + idx * 54}" font-family="${fontFamily}" font-size="46" font-weight="700" fill="#101828">${escapeXml(line)}</text>`
+    )
+    .join('\n  ')}
+  ${subLines
+    .map(
+      (line, idx) =>
+        `<text x="72" y="${subStartY + idx * 32}" font-family="${fontFamily}" font-size="23" font-weight="400" fill="#475467">${escapeXml(line)}</text>`
+    )
+    .join('\n  ')}
 
   <!-- Worked summary boxes -->
-  <g transform="translate(0, 340)">
+  <g transform="translate(0, 392)">
     ${statsSlice
       .map((s, idx) => {
         const bx = startX + idx * (cardW + gap);
         return `
-    <rect x="${bx}" y="0" width="${cardW}" height="156" rx="12" fill="#F8FAFC" stroke="#DCE3E8" stroke-width="2"/>
-    <text x="${bx + 20}" y="42" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="18" font-weight="500" fill="#475467">${escapeXml(s.label.slice(0, 24))}</text>
-    <text x="${bx + 20}" y="102" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="30" font-weight="700" fill="#087B72">${escapeXml(s.value.slice(0, 18))}</text>`;
+    <rect x="${bx}" y="0" width="${cardW}" height="148" rx="12" fill="#F8FAFC" stroke="#DCE3E8" stroke-width="2"/>
+    <text x="${bx + 20}" y="44" font-family="${fontFamily}" font-size="18" font-weight="400" fill="#475467">${escapeXml(s.label.slice(0, 22))}</text>
+    <text x="${bx + 20}" y="104" font-family="${fontFamily}" font-size="28" font-weight="700" fill="#087B72">${escapeXml(s.value.slice(0, 16))}</text>`;
       })
       .join('')}
   </g>
 </svg>`;
 }
 
-function buildJsonLd(opts: {
-  routePath: string;
-  origin: string | null;
-  tool?: ToolDefinition;
-  staticTitle?: string;
-}): string {
-  const base = opts.origin || '';
-  if (opts.tool) {
-    const t = opts.tool;
-    const data = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
-            { '@type': 'ListItem', position: 2, name: 'Tools', item: `${base}/tools/` },
-            { '@type': 'ListItem', position: 3, name: t.shortName, item: `${base}${t.path}` },
-          ],
-        },
-        {
-          '@type': 'WebApplication',
-          name: t.shortName,
-          url: `${base}${t.path}`,
-          description: t.metaDescription,
-          applicationCategory: 'UtilityApplication',
-          operatingSystem: 'Any',
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-          },
-        },
+function writeSocialPng(ogSlug: string, svgMarkup: string) {
+  const resvg = new Resvg(svgMarkup, {
+    fitTo: { mode: 'width', value: 1200 },
+    font: {
+      fontFiles: NOTO_FONT_FILES,
+      loadSystemFonts: NOTO_FONT_FILES.length === 0,
+      defaultFontFamily: NOTO_FONT_FILES.length > 0 ? 'Noto Sans' : 'sans-serif',
+    },
+  });
+  const rendered = resvg.render();
+  const pngBuffer = rendered.asPng();
+  fs.writeFileSync(path.join(OG_DIR, `${ogSlug}.png`), pngBuffer);
+}
+
+function getPreviewSpecForRoute(routePath: string): {
+  title: string;
+  subtitle: string;
+  badge: string;
+  stats: { label: string; value: string }[];
+} {
+  if (routePath === '/') {
+    const releasedCount = getReleasedTools().length;
+    return {
+      title: STATIC_PAGES['/'].h1,
+      subtitle: STATIC_PAGES['/'].description,
+      badge: 'Flooring & Tile Tools',
+      stats: [
+        { label: 'Released tools', value: `${releasedCount} calculators` },
+        { label: 'Scale diagrams', value: 'Live SVG + PDF' },
+        { label: 'Units', value: 'ft/in & Metric' },
+        { label: 'Data processing', value: '100% in browser' },
       ],
     };
-    return JSON.stringify(data);
+  }
+  if (routePath === '/tools/') {
+    return {
+      title: STATIC_PAGES['/tools/'].h1,
+      subtitle: STATIC_PAGES['/tools/'].description,
+      badge: 'Tool Directory',
+      stats: [
+        { label: 'Flooring layouts', value: '2 planners' },
+        { label: 'Orders & costs', value: '6 calculators' },
+        { label: 'Tile & grout', value: '10 planners' },
+        { label: 'Carpet & trim', value: '6 tools' },
+      ],
+    };
+  }
+  if (routePath === '/guides/') {
+    return {
+      title: STATIC_PAGES['/guides/'].h1,
+      subtitle: STATIC_PAGES['/guides/'].description,
+      badge: 'Estimating Guides',
+      stats: [
+        { label: 'Measuring', value: 'L-rooms & cutouts' },
+        { label: 'Waste allowance', value: '5% to 20% rules' },
+        { label: 'Tile edge cuts', value: 'Sliver prevention' },
+        { label: 'Stair runners', value: 'Tread & riser math' },
+      ],
+    };
+  }
+  if (routePath === '/about/') {
+    return {
+      title: STATIC_PAGES['/about/'].h1,
+      subtitle: STATIC_PAGES['/about/'].description,
+      badge: 'About & Standards',
+      stats: [
+        { label: 'Inch standard', value: '25.4 mm exact' },
+        { label: 'Carton rounding', value: 'Decimal-safe' },
+        { label: 'Privacy', value: 'Browser-local' },
+        { label: 'Verification', value: 'Worked examples' },
+      ],
+    };
   }
 
-  if (opts.routePath === '/') {
-    return JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: 'FloorMetric',
-      url: `${base}/`,
-      description: STATIC_PAGES['/'].description,
-    });
+  const guide = getGuideByPath(routePath);
+  if (guide) {
+    return {
+      title: guide.title,
+      subtitle: guide.summary,
+      badge: `${guide.category} Guide`,
+      stats: [
+        { label: 'Reading time', value: guide.readTime },
+        { label: 'Category', value: guide.category },
+        { label: 'Updated', value: guide.updatedAt },
+        { label: 'Tools linked', value: `${guide.relatedTools.length} calculators` },
+      ],
+    };
   }
 
-  return JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
-      { '@type': 'ListItem', position: 2, name: opts.staticTitle || 'FloorMetric', item: `${base}${opts.routePath}` },
-    ],
-  });
+  const trust = TRUST_LEGAL_PAGES[routePath as keyof typeof TRUST_LEGAL_PAGES];
+  if (trust) {
+    return {
+      title: trust.h1,
+      subtitle: trust.intro,
+      badge: 'Site Standards',
+      stats: [
+        { label: 'Execution', value: 'Client-side' },
+        { label: 'Accounts', value: 'None required' },
+        { label: 'Unit standard', value: '25.4 mm = 1 in' },
+        { label: 'Output', value: 'Print & CSV/PDF' },
+      ],
+    };
+  }
+
+  const tool = getReleasedTools().find((t) => t.path === routePath);
+  if (tool) {
+    return {
+      title: tool.h1,
+      subtitle: tool.intro,
+      badge: tool.categoryLabel,
+      stats: tool.workedExample.outputs.slice(0, 4),
+    };
+  }
+
+  return {
+    title: 'FloorMetric Calculators',
+    subtitle: 'Flooring, tile, grout, carpet, and trim estimating tools.',
+    badge: 'FloorMetric',
+    stats: [],
+  };
+}
+
+function buildHeadTags(meta: RouteSeoMeta): string {
+  const tags: string[] = [
+    `<title>${escapeHtmlAttr(meta.title)}</title>`,
+    `<meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
+    `<meta name="robots" content="${meta.robots}" />`,
+  ];
+
+  if (!meta.is404 && meta.canonicalUrl) {
+    tags.push(`<link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`);
+  }
+
+  tags.push(
+    `<meta property="og:title" content="${escapeHtmlAttr(meta.title)}" />`,
+    `<meta property="og:description" content="${escapeHtmlAttr(meta.description)}" />`,
+    `<meta property="og:type" content="${meta.ogType}" />`,
+    `<meta property="og:site_name" content="FloorMetric" />`
+  );
+
+  if (!meta.is404 && meta.canonicalUrl) {
+    tags.push(`<meta property="og:url" content="${escapeHtmlAttr(meta.canonicalUrl)}" />`);
+  }
+
+  tags.push(
+    `<meta property="og:image" content="${escapeHtmlAttr(meta.ogImageUrl)}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}" />`,
+    `<meta name="twitter:image" content="${escapeHtmlAttr(meta.ogImageUrl)}" />`
+  );
+
+  if (meta.publishedTime) {
+    tags.push(`<meta property="article:published_time" content="${escapeHtmlAttr(meta.publishedTime)}" />`);
+  }
+  if (meta.modifiedTime) {
+    tags.push(`<meta property="article:modified_time" content="${escapeHtmlAttr(meta.modifiedTime)}" />`);
+  }
+  if (meta.jsonLd) {
+    tags.push(`<script id="fm-jsonld" type="application/ld+json">${JSON.stringify(meta.jsonLd)}</script>`);
+  }
+
+  return tags.join('\n    ');
+}
+
+function stripBaseSeoHeadTags(templateHtml: string): string {
+  let clean = templateHtml;
+  clean = clean.replace(/<title>[\s\S]*?<\/title>\s*/gi, '');
+  clean = clean.replace(/<link\b[^>]*rel=["']canonical["'][^>]*\/?>\s*/gi, '');
+  clean = clean.replace(/<meta\b[^>]*name=["'](?:description|robots|twitter:[^"']+)["'][\s\S]*?\/?>\s*/gi, '');
+  clean = clean.replace(/<meta\b[^>]*property=["'](?:og:[^"']+|article:[^"']+)["'][\s\S]*?\/?>\s*/gi, '');
+  clean = clean.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, '');
+  return clean;
 }
 
 function buildPageHtml(opts: {
-  templateHtml: string;
+  cleanTemplateHtml: string;
   routePath: string;
-  title: string;
-  description: string;
-  ogImageFile: string;
-  origin: string | null;
-  jsonLd?: string;
-  noindex?: boolean;
+  meta: RouteSeoMeta;
 }): string {
   const appHtml = renderRouteHtml(opts.routePath);
-  const ogImageUrl = opts.origin ? `${opts.origin}/og/${opts.ogImageFile}` : `/og/${opts.ogImageFile}`;
+  const headTags = buildHeadTags(opts.meta);
 
-  const extraHeadTags = [
-    opts.noindex
-      ? `<meta name="robots" content="noindex, follow" />`
-      : `<meta name="robots" content="index, follow" />`,
-    opts.origin && !opts.noindex
-      ? `<link rel="canonical" href="${escapeHtmlAttr(`${opts.origin}${opts.routePath}`)}" />`
-      : '',
-    opts.origin && !opts.noindex
-      ? `<meta property="og:url" content="${escapeHtmlAttr(`${opts.origin}${opts.routePath}`)}" />`
-      : '',
-    `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
-    `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`,
-    opts.jsonLd ? `<script type="application/ld+json">${opts.jsonLd}</script>` : '',
-  ]
-    .filter(Boolean)
-    .join('\n    ');
-
-  let html = opts.templateHtml;
-  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtmlAttr(opts.title)}</title>`);
-  html = html.replace(
-    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta name="description" content="${escapeHtmlAttr(opts.description)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta property="og:title" content="${escapeHtmlAttr(opts.title)}" />`
-  );
-  html = html.replace(
-    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta property="og:description" content="${escapeHtmlAttr(opts.description)}" />`
-  );
-  html = html.replace('</head>', () => `    ${extraHeadTags}\n  </head>`);
+  let html = opts.cleanTemplateHtml;
+  html = html.replace('</head>', () => `    ${headTags}\n  </head>`);
   html = html.replace('<div id="root"></div>', () => `<div id="root">${appHtml}</div>`);
   return html;
 }
@@ -196,170 +329,72 @@ function main() {
     console.error('Error: dist/index.html not found. Run vite build first.');
     process.exit(1);
   }
-  const templateHtml = fs.readFileSync(templatePath, 'utf8');
-  if (!templateHtml.includes('<div id="root"></div>')) {
+  const rawTemplateHtml = fs.readFileSync(templatePath, 'utf8');
+  if (!rawTemplateHtml.includes('<div id="root"></div>')) {
     console.error('Error: dist/index.html does not contain an empty <div id="root"></div>. Run vite build before prerender.');
     process.exit(1);
   }
+
+  const origin = resolveSiteOrigin(process.env.PUBLIC_SITE_URL);
+  const cleanTemplateHtml = stripBaseSeoHeadTags(rawTemplateHtml);
+
+  // Clean old SVG previews if present and recreate dist/og for PNGs
+  fs.rmSync(OG_DIR, { recursive: true, force: true });
   fs.mkdirSync(OG_DIR, { recursive: true });
 
-  const siteUrlStatus = validatePublicSiteUrl(process.env.PUBLIC_SITE_URL);
-  if (siteUrlStatus.configured && !siteUrlStatus.valid) {
-    console.error(`Invalid PUBLIC_SITE_URL: ${siteUrlStatus.reason}`);
-    process.exit(1);
-  }
-  const origin = siteUrlStatus.valid ? siteUrlStatus.origin : null;
+  const allRoutes = getAllIndexablePaths();
+  const renderedOgSlugs = new Set<string>();
 
-  const releasedTools = getReleasedTools();
-  const canonicalRoutes: string[] = [];
-
-  // 1. Static pages
-  const staticEntries: {
-    path: '/' | '/tools/' | '/guides/' | '/about/';
-    ogName: string;
-    label: string;
-    stats: { label: string; value: string }[];
-  }[] = [
-    {
-      path: '/',
-      ogName: 'home',
-      label: 'Flooring & Tile Tools',
-      stats: [
-        { label: 'Released tools', value: `${releasedTools.length} calculators` },
-        { label: 'Scale diagrams', value: 'Live SVG + PDF' },
-        { label: 'Units', value: 'ft/in & Metric' },
-        { label: 'Data processing', value: '100% in browser' },
-      ],
-    },
-    {
-      path: '/tools/',
-      ogName: 'tools',
-      label: 'Tool Directory',
-      stats: [
-        { label: 'Plank & Waste', value: '2 planners' },
-        { label: 'Flooring Orders', value: '6 calculators' },
-        { label: 'Tile & Grout', value: '10 planners' },
-        { label: 'Carpet & Trim', value: '6 tools' },
-      ],
-    },
-    {
-      path: '/guides/',
-      ogName: 'guides',
-      label: 'Estimating Guides',
-      stats: [
-        { label: 'Expansion gaps', value: 'Perimeter rules' },
-        { label: 'Edge sliver checks', value: 'Center vs Wall' },
-        { label: 'Grout & thinset', value: 'Datasheet yields' },
-        { label: 'Roll & seam math', value: 'Pattern repeats' },
-      ],
-    },
-    {
-      path: '/about/',
-      ogName: 'about',
-      label: 'Methodology',
-      stats: [
-        { label: 'Inch standard', value: '25.4 mm exact' },
-        { label: 'Carton rounding', value: 'Decimal-safe' },
-        { label: 'Device saves', value: 'Local only' },
-        { label: 'Verification', value: 'Worked examples' },
-      ],
-    },
-  ];
-
-  for (const s of staticEntries) {
-    const meta = STATIC_PAGES[s.path];
-    const ogSvg = renderSocialPreviewSvg({
-      title: meta.h1,
-      subtitle: meta.description,
-      badge: s.label,
-      stats: s.stats,
-    });
-    fs.writeFileSync(path.join(OG_DIR, `${s.ogName}.svg`), ogSvg, 'utf8');
+  for (const routePath of allRoutes) {
+    const meta = getRouteSeoMeta(routePath, origin);
+    if (!renderedOgSlugs.has(meta.ogSlug)) {
+      const spec = getPreviewSpecForRoute(routePath);
+      const svg = renderSocialPreviewSvg(spec);
+      writeSocialPng(meta.ogSlug, svg);
+      renderedOgSlugs.add(meta.ogSlug);
+    }
 
     const pageHtml = buildPageHtml({
-      templateHtml,
-      routePath: s.path,
-      title: meta.title,
-      description: meta.description,
-      ogImageFile: `${s.ogName}.svg`,
-      origin,
-      jsonLd: buildJsonLd({
-        routePath: s.path,
-        origin,
-        staticTitle: s.label,
-      }),
+      cleanTemplateHtml,
+      routePath,
+      meta,
     });
-    writeRouteFile(s.path, pageHtml);
-    canonicalRoutes.push(s.path);
+    writeRouteFile(routePath, pageHtml);
   }
 
-  // 2. All 24 released tool pages
-  for (const tool of releasedTools) {
-    const ogSvg = renderSocialPreviewSvg({
-      title: tool.h1,
-      subtitle: tool.intro,
-      badge: tool.categoryLabel,
-      stats: tool.workedExample.outputs.slice(0, 4),
-    });
-    fs.writeFileSync(path.join(OG_DIR, `${tool.slug}.svg`), ogSvg, 'utf8');
-
-    const pageHtml = buildPageHtml({
-      templateHtml,
-      routePath: tool.path,
-      title: tool.htmlTitle,
-      description: tool.metaDescription,
-      ogImageFile: `${tool.slug}.svg`,
-      origin,
-      jsonLd: buildJsonLd({
-        routePath: tool.path,
-        origin,
-        tool,
-      }),
-    });
-    writeRouteFile(tool.path, pageHtml);
-    canonicalRoutes.push(tool.path);
-  }
-
-  // 3. Dedicated 404.html (never listed in sitemap.xml)
+  // Dedicated 404.html (noindex, zero canonical/og:url/JSON-LD, never listed in sitemap.xml)
+  const meta404 = getRouteSeoMeta('/404-not-found/', origin);
   const html404 = buildPageHtml({
-    templateHtml,
+    cleanTemplateHtml,
     routePath: '/404-not-found/',
-    title: 'Page Not Found | FloorMetric',
-    description: 'The requested FloorMetric page could not be found.',
-    ogImageFile: 'home.svg',
-    origin,
-    noindex: true,
+    meta: meta404,
   });
   fs.writeFileSync(path.join(DIST_DIR, '404.html'), html404, 'utf8');
 
-  // 4. sitemap.xml (canonical released URLs only)
-  const today = new Date().toISOString().slice(0, 10);
-  const sitemapUrls = canonicalRoutes
+  // Valid XML sitemap with absolute HTTPS URLs only (authentic updatedAt only on guide articles)
+  const sitemapEntries = allRoutes
     .map((p) => {
-      const loc = origin ? `${origin}${p}` : p;
-      return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`;
+      const loc = `${origin}${p}`;
+      const guide = getGuideByPath(p);
+      if (guide?.updatedAt) {
+        return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${escapeXml(guide.updatedAt)}</lastmod>\n  </url>`;
+      }
+      return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n  </url>`;
     })
     .join('\n');
-  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`;
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`;
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
-  // 5. robots.txt
-  const robotsLines = ['User-agent: *', 'Allow: /'];
-  if (origin) {
-    robotsLines.push(`Sitemap: ${origin}/sitemap.xml`);
-  } else {
-    robotsLines.push('# Set PUBLIC_SITE_URL=https://your-domain.example during production build to include full Sitemap URL');
-  }
-  fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robotsLines.join('\n') + '\n', 'utf8');
+  // Clean production robots.txt
+  const robotsTxt = `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`;
+  fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8');
 
   console.log(
-    `Pre-rendered ${canonicalRoutes.length} canonical routes + 404.html + ${canonicalRoutes.length} social previews.`
+    `Pre-rendered ${allRoutes.length} canonical routes + 404.html + ${renderedOgSlugs.size} PNG social previews (1200x630) for origin ${origin}.`
   );
-  if (!origin) {
-    console.warn(
-      'Notice: PUBLIC_SITE_URL was not set; omitted production canonical/og:url tags for safe local staging.'
-    );
-  }
+  console.log(
+    `Breakdown: 4 core static, ${GUIDE_ARTICLES.length} guides, ${Object.keys(TRUST_LEGAL_PAGES).length} trust/policy, ${getReleasedTools().length} tools.`
+  );
 }
 
 main();

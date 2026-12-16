@@ -79,9 +79,9 @@ export interface StaticRouteMeta {
 export const STATIC_PAGES: Record<'/' | '/tools/' | '/guides/' | '/about/', StaticRouteMeta> = {
   '/': {
     path: '/',
-    title: 'FloorMetric — Flooring, Tile & Carpet Calculators and Layout Planners',
+    title: 'Flooring, Tile & Carpet Calculators | FloorMetric',
     description:
-      'Calculate flooring boxes, tile layouts, grout, adhesive, carpet rolls, and finishing materials with scale-correct diagrams and printable cut schedules.',
+      'Calculate flooring boxes, tile layouts, grout, adhesive, carpet rolls, and baseboards with scale-accurate diagrams, unit switching, and printable schedules.',
     h1: 'Flooring, Tile & Carpet Calculators',
   },
   '/tools/': {

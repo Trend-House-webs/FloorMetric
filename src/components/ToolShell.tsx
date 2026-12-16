@@ -153,13 +153,13 @@ export const ToolShell: React.FC<ToolShellProps> = ({
   const exportsDisabled = isStale || hasValidationError;
 
   return (
-    <main className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+    <main id="main-content" className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-[13px] text-[#475467] mb-3">
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, '/')}
-          className="inline-flex items-center gap-1 hover:text-[#087B72] rounded focus-visible:outline-2 focus-visible:outline-[#087B72]"
+          className="inline-flex items-center gap-1 hover:text-[#087B72] rounded min-h-[28px] focus-visible:outline-2 focus-visible:outline-[#087B72]"
           aria-label="FloorMetric home"
         >
           <Home className="w-3.5 h-3.5" aria-hidden="true" />
@@ -169,7 +169,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
         <a
           href="/tools/"
           onClick={(e) => handleLinkClick(e, '/tools/')}
-          className="hover:text-[#087B72] rounded"
+          className="hover:text-[#087B72] rounded py-1"
         >
           Tools
         </a>
@@ -186,19 +186,19 @@ export const ToolShell: React.FC<ToolShellProps> = ({
         </h1>
         <p className="text-[16px] text-[#475467] max-w-3xl mb-2.5">{tool.intro}</p>
         <div className="fm-jump-links flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] font-medium text-[#087B72] no-print">
-          <a href="#tool-workspace" className="hover:underline py-1">
+          <a href="#tool-workspace" className="hover:underline inline-flex items-center min-h-[44px] px-1">
             Tool
           </a>
           <span aria-hidden="true" className="text-[#98A2B3]">·</span>
-          <a href="#how-to-use" className="hover:underline py-1">
+          <a href="#how-to-use" className="hover:underline inline-flex items-center min-h-[44px] px-1">
             How to use
           </a>
           <span aria-hidden="true" className="text-[#98A2B3]">·</span>
-          <a href="#worked-example" className="hover:underline py-1">
+          <a href="#worked-example" className="hover:underline inline-flex items-center min-h-[44px] px-1">
             Worked example
           </a>
           <span aria-hidden="true" className="text-[#98A2B3]">·</span>
-          <a href="#faq" className="hover:underline py-1">
+          <a href="#faq" className="hover:underline inline-flex items-center min-h-[44px] px-1">
             FAQ
           </a>
         </div>
@@ -212,9 +212,9 @@ export const ToolShell: React.FC<ToolShellProps> = ({
 
         <div className="fm-workspace-grid grid grid-cols-1 min-[850px]:grid-cols-[40fr_60fr] gap-[18px] items-start">
           {/* Left Card: Inputs */}
-          <div className="fm-inputs-card bg-white border border-[#DCE3E8] rounded-[10px] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] no-print">
+          <div className="fm-inputs-card min-w-0 bg-white border border-[#DCE3E8] rounded-[10px] p-4 sm:p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] no-print">
             <form onSubmit={handleFormSubmit} noValidate>
-              <fieldset className="space-y-3.5">
+              <fieldset className="space-y-3.5 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
                   <legend className="text-[18px] font-semibold text-[#101828]">{fieldsetLegend}</legend>
                   <div
@@ -226,7 +226,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                       type="button"
                       aria-pressed={unitSystem === 'imperial'}
                       onClick={() => onToggleUnitSystem('imperial')}
-                      className={`px-3 py-1.5 text-[13px] font-medium rounded-[6px] whitespace-nowrap transition-colors ${
+                      className={`min-h-[40px] px-3 py-1.5 text-[13px] font-medium rounded-[6px] whitespace-nowrap transition-colors cursor-pointer ${
                         unitSystem === 'imperial'
                           ? 'bg-[#087B72] text-white'
                           : 'text-[#344054] hover:text-[#101828]'
@@ -238,7 +238,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                       type="button"
                       aria-pressed={unitSystem === 'metric'}
                       onClick={() => onToggleUnitSystem('metric')}
-                      className={`px-3 py-1.5 text-[13px] font-medium rounded-[6px] whitespace-nowrap transition-colors ${
+                      className={`min-h-[40px] px-3 py-1.5 text-[13px] font-medium rounded-[6px] whitespace-nowrap transition-colors cursor-pointer ${
                         unitSystem === 'metric'
                           ? 'bg-[#087B72] text-white'
                           : 'text-[#344054] hover:text-[#101828]'
@@ -249,7 +249,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                   </div>
                 </div>
 
-                <div className="space-y-3">{formContent}</div>
+                <div className="space-y-3 min-w-0">{formContent}</div>
               </fieldset>
 
               <div className="mt-5 space-y-2.5">
@@ -266,7 +266,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                     onClick={handleLoadExampleClick}
                     className="h-11 px-3 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] text-[#344054] font-medium text-[14px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                   >
-                    <FolderOpen className="w-4 h-4 text-[#475467]" aria-hidden="true" />
+                    <FolderOpen className="w-4 h-4 text-[#475467] shrink-0" aria-hidden="true" />
                     <span>Load example</span>
                   </button>
                   <button
@@ -274,7 +274,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                     onClick={onReset}
                     className="h-11 px-3 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] text-[#344054] font-medium text-[14px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                   >
-                    <RotateCcw className="w-4 h-4 text-[#475467]" aria-hidden="true" />
+                    <RotateCcw className="w-4 h-4 text-[#475467] shrink-0" aria-hidden="true" />
                     <span>Reset</span>
                   </button>
                 </div>
@@ -286,7 +286,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                         <button
                           type="button"
                           onClick={onSaveDevice}
-                          className="inline-flex items-center gap-1 hover:text-[#087B72] py-1 cursor-pointer"
+                          className="inline-flex items-center gap-1 hover:text-[#087B72] min-h-[44px] px-1 cursor-pointer"
                         >
                           <Save className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Save on device</span>
@@ -296,7 +296,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                         <button
                           type="button"
                           onClick={onClearDevice}
-                          className="inline-flex items-center gap-1 hover:text-[#B42318] py-1 cursor-pointer"
+                          className="inline-flex items-center gap-1 hover:text-[#B42318] min-h-[44px] px-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Clear saved</span>
@@ -313,7 +313,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
           {/* Right Card: Diagram & Results */}
           <div
             ref={resultsRef}
-            className="fm-results-card bg-white border border-[#DCE3E8] rounded-[10px] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] space-y-4"
+            className="fm-results-card min-w-0 bg-white border border-[#DCE3E8] rounded-[10px] p-4 sm:p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] space-y-4"
           >
             <div aria-live="polite" className="sr-only">
               {liveAnnouncement}
@@ -351,9 +351,9 @@ export const ToolShell: React.FC<ToolShellProps> = ({
               {kpis.slice(0, 4).map((kpi, idx) => (
                 <div
                   key={idx}
-                  className="bg-[#F8FAFC] border border-[#DCE3E8] rounded-[8px] p-3 text-center flex flex-col justify-center"
+                  className="min-w-0 bg-[#F8FAFC] border border-[#DCE3E8] rounded-[8px] p-3 text-center flex flex-col justify-center"
                 >
-                  <div className="text-[19px] font-bold text-[#101828] tabular-nums leading-tight">
+                  <div className="text-[18px] sm:text-[19px] font-bold text-[#101828] tabular-nums leading-tight break-words">
                     {kpi.value}
                   </div>
                   <div className="text-[12px] text-[#475467] mt-1 leading-snug">{kpi.label}</div>
@@ -380,11 +380,16 @@ export const ToolShell: React.FC<ToolShellProps> = ({
             {/* Detailed Breakdown Table */}
             {breakdownTable && breakdownTable.rows.length > 0 && (
               <details className="border border-[#DCE3E8] rounded-[8px] overflow-hidden" open>
-                <summary className="px-3.5 py-2.5 bg-[#F8FAFC] text-[14px] font-semibold text-[#101828] cursor-pointer flex items-center justify-between select-none">
-                  <span>Detailed breakdown & schedule</span>
-                  <ChevronDown className="w-4 h-4 text-[#475467]" aria-hidden="true" />
+                <summary className="px-3.5 py-2.5 min-h-[44px] bg-[#F8FAFC] text-[14px] font-semibold text-[#101828] cursor-pointer flex items-center justify-between select-none">
+                  <span>Detailed breakdown &amp; schedule</span>
+                  <ChevronDown className="w-4 h-4 text-[#475467] shrink-0" aria-hidden="true" />
                 </summary>
-                <div className="overflow-x-auto max-h-[260px] overflow-y-auto">
+                <div
+                  className="overflow-x-auto max-h-[260px] overflow-y-auto"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Detailed breakdown and schedule"
+                >
                   <table className="w-full text-left text-[13px] border-collapse">
                     <thead className="bg-[#F8FAFC] border-y border-[#DCE3E8] text-[#475467]">
                       <tr>
@@ -425,7 +430,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                 type="button"
                 disabled={exportsDisabled}
                 onClick={() => window.print()}
-                className="h-10 px-3.5 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] disabled:opacity-45 disabled:cursor-not-allowed text-[13px] font-medium text-[#344054] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-3.5 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] disabled:opacity-45 disabled:cursor-not-allowed text-[13px] font-medium text-[#344054] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
                 <span>Print plan</span>
@@ -436,7 +441,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                   type="button"
                   disabled={exportsDisabled}
                   onClick={handleDownloadSvg}
-                  className="h-10 px-3.5 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] disabled:opacity-45 disabled:cursor-not-allowed text-[13px] font-medium text-[#344054] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] px-3.5 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] disabled:opacity-45 disabled:cursor-not-allowed text-[13px] font-medium text-[#344054] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
                   <FileText className="w-4 h-4" aria-hidden="true" />
                   <span>Download SVG</span>
@@ -448,7 +453,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                   type="button"
                   disabled={exportsDisabled}
                   onClick={handleDownloadCsv}
-                  className="h-10 px-3.5 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] disabled:opacity-45 disabled:cursor-not-allowed text-[13px] font-medium text-[#344054] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] px-3.5 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] disabled:opacity-45 disabled:cursor-not-allowed text-[13px] font-medium text-[#344054] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />
                   <span>Download CSV</span>
@@ -460,7 +465,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                   type="button"
                   disabled={exportsDisabled}
                   onClick={onDownloadJson}
-                  className="h-10 px-3.5 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] disabled:opacity-45 disabled:cursor-not-allowed text-[13px] font-medium text-[#344054] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] px-3.5 rounded-[8px] border border-[#DCE3E8] bg-white hover:bg-[#F5F7F9] disabled:opacity-45 disabled:cursor-not-allowed text-[13px] font-medium text-[#344054] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />
                   <span>Download JSON</span>
@@ -471,7 +476,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                 type="button"
                 disabled={exportsDisabled || pdfBusy}
                 onClick={handleDownloadPdf}
-                className="h-10 px-4 rounded-[8px] bg-[#087B72] hover:bg-[#06635C] disabled:opacity-45 disabled:cursor-not-allowed text-white text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-4 rounded-[8px] bg-[#087B72] hover:bg-[#06635C] disabled:opacity-45 disabled:cursor-not-allowed text-white text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>{pdfBusy ? 'Building PDF...' : 'Download PDF'}</span>
@@ -484,17 +489,17 @@ export const ToolShell: React.FC<ToolShellProps> = ({
       {/* Mobile collapsed Table of Contents (<850px) */}
       <div className="min-[850px]:hidden mb-5 no-print">
         <details className="bg-white border border-[#DCE3E8] rounded-[10px] p-4">
-          <summary className="text-[15px] font-semibold text-[#101828] cursor-pointer flex items-center justify-between">
-            <span>Table of contents & related tools</span>
+          <summary className="text-[15px] font-semibold text-[#101828] cursor-pointer flex items-center justify-between min-h-[44px]">
+            <span>Table of contents &amp; related tools</span>
             <ChevronDown className="w-4 h-4 text-[#475467]" aria-hidden="true" />
           </summary>
           <div className="mt-3 pt-3 border-t border-[#DCE3E8] space-y-3 text-[14px]">
             <ul className="space-y-1.5 text-[#344054]">
-              <li><a href="#how-to-use" className="hover:text-[#087B72]">How to use</a></li>
-              <li><a href="#worked-example" className="hover:text-[#087B72]">Worked example</a></li>
-              <li><a href="#method" className="hover:text-[#087B72]">Method & limitations</a></li>
-              <li><a href="#faq" className="hover:text-[#087B72]">Frequently asked questions</a></li>
-              <li><a href="#related-tools" className="hover:text-[#087B72]">Related tools</a></li>
+              <li><a href="#how-to-use" className="block py-1 hover:text-[#087B72]">How to use</a></li>
+              <li><a href="#worked-example" className="block py-1 hover:text-[#087B72]">Worked example</a></li>
+              <li><a href="#method" className="block py-1 hover:text-[#087B72]">Method &amp; limitations</a></li>
+              <li><a href="#faq" className="block py-1 hover:text-[#087B72]">Frequently asked questions</a></li>
+              <li><a href="#related-tools" className="block py-1 hover:text-[#087B72]">Related tools</a></li>
             </ul>
             {relatedTools.length > 0 && (
               <div className="pt-2 border-t border-[#DCE3E8]">
@@ -505,7 +510,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                       <a
                         href={rel.def.path}
                         onClick={(e) => handleLinkClick(e, rel.def.path)}
-                        className="text-[#087B72] hover:underline"
+                        className="block py-1 text-[#087B72] hover:underline"
                       >
                         {rel.def.shortName}
                       </a>
@@ -521,18 +526,18 @@ export const ToolShell: React.FC<ToolShellProps> = ({
       {/* Below Tool 74:26 Grid */}
       <div className="fm-below-grid grid grid-cols-1 min-[850px]:grid-cols-[74fr_26fr] gap-5 items-start">
         {/* Main Editorial Column */}
-        <div className="space-y-5">
+        <div className="space-y-5 min-w-0">
           {/* How to use (3 H3 steps) */}
           <section id="how-to-use" className="fm-section-card bg-white border border-[#DCE3E8] rounded-[10px] p-5 sm:p-6">
             <h2 className="text-[22px] sm:text-[24px] font-bold text-[#101828] mb-4">{tool.stepsHeading}</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {tool.steps.map((step, idx) => (
-                <div key={idx} className="relative flex flex-col">
+                <div key={idx} className="relative flex flex-col min-w-0">
                   <div className="flex items-start gap-2.5">
                     <span className="w-7 h-7 rounded-full bg-[#087B72] text-white text-[13px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="text-[17px] font-semibold text-[#101828] mb-1">{step.title}</h3>
                       <p className="text-[14px] text-[#475467] leading-relaxed">{step.description}</p>
                     </div>
@@ -549,7 +554,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-[1fr_1.1fr_1fr] gap-4 items-center mb-4">
               {/* Inputs Table */}
-              <div className="border border-[#DCE3E8] rounded-[8px] overflow-hidden">
+              <div className="min-w-0 border border-[#DCE3E8] rounded-[8px] overflow-x-auto">
                 <table className="w-full text-[13px] border-collapse">
                   <thead>
                     <tr className="bg-[#EEF2F6] border-b border-[#DCE3E8]">
@@ -574,12 +579,12 @@ export const ToolShell: React.FC<ToolShellProps> = ({
               </div>
 
               {/* Fixed Mini Diagram */}
-              <div className="bg-[#FAFBFD] border border-[#DCE3E8] rounded-[8px] p-2.5 flex items-center justify-center">
+              <div className="min-w-0 bg-[#FAFBFD] border border-[#DCE3E8] rounded-[8px] p-2.5 flex items-center justify-center">
                 {workedExampleDiagram}
               </div>
 
               {/* Outputs Table */}
-              <div className="border border-[#DCE3E8] rounded-[8px] overflow-hidden">
+              <div className="min-w-0 border border-[#DCE3E8] rounded-[8px] overflow-x-auto">
                 <table className="w-full text-[13px] border-collapse">
                   <thead>
                     <tr className="bg-[#EEF2F6] border-b border-[#DCE3E8]">
@@ -645,7 +650,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                   open={idx === 0}
                   className="fm-faq border border-[#DCE3E8] rounded-[8px] bg-white overflow-hidden"
                 >
-                  <summary className="px-4 py-3.5 text-[15px] font-semibold text-[#101828] cursor-pointer flex items-center justify-between gap-3 hover:bg-[#FAFBFD] min-h-[44px]">
+                  <summary className="px-4 py-3.5 text-[15px] font-semibold text-[#101828] cursor-pointer flex items-center justify-between gap-3 hover:bg-[#FAFBFD] min-h-[48px]">
                     <span>{faq.question}</span>
                     <ChevronDown className="fm-chevron w-4 h-4 text-[#475467] shrink-0 transition-transform" aria-hidden="true" />
                   </summary>
@@ -670,7 +675,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
                     onClick={(e) => handleLinkClick(e, rel.def.path)}
                     className="group border border-[#DCE3E8] rounded-[8px] p-4 hover:border-[#087B72] hover:bg-[#FAFBFD] transition-colors flex items-start justify-between gap-2"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="text-[15px] font-semibold text-[#101828] group-hover:text-[#087B72] mb-1">
                         {rel.def.shortName}
                       </div>
@@ -685,7 +690,7 @@ export const ToolShell: React.FC<ToolShellProps> = ({
         </div>
 
         {/* Right Sidebar (26%) */}
-        <aside className="hidden min-[850px]:block space-y-4 sticky top-5 no-print" aria-label="Page tools and contents">
+        <aside className="hidden min-[850px]:block min-w-0 space-y-4 sticky top-5 no-print" aria-label="Page tools and contents">
           {relatedTools.length > 0 && (
             <div className="bg-white border border-[#DCE3E8] rounded-[10px] p-4">
               <h2 className="text-[16px] font-semibold text-[#101828] pb-2.5 border-b border-[#DCE3E8] mb-2">

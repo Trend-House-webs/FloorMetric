@@ -30,13 +30,13 @@ export const UnitInput: React.FC<UnitInputProps> = ({
   const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 min-w-0">
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_minmax(130px,180px)] items-start sm:items-center gap-1.5 sm:gap-3">
-        <label htmlFor={id} className="text-[14px] font-medium text-[#344054] leading-snug">
+        <label htmlFor={id} className="text-[14px] font-medium text-[#344054] leading-snug min-w-0">
           {label}
         </label>
         <div
-          className={`flex items-stretch h-11 rounded-[8px] border bg-white overflow-hidden transition-colors focus-within:ring-2 focus-within:ring-[#087B72]/25 focus-within:border-[#087B72] ${
+          className={`flex items-stretch h-11 min-w-0 w-full rounded-[8px] border bg-white overflow-hidden transition-colors focus-within:ring-2 focus-within:ring-[#087B72]/25 focus-within:border-[#087B72] ${
             error ? 'border-[#B42318]' : 'border-[#DCE3E8]'
           } ${disabled ? 'bg-[#F5F7F9] opacity-60' : ''}`}
         >
@@ -50,7 +50,7 @@ export const UnitInput: React.FC<UnitInputProps> = ({
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
             onChange={(e) => onChange(e.target.value)}
-            className="w-full min-w-0 px-3 text-[15px] text-[#101828] tabular-nums bg-transparent focus:outline-none"
+            className="w-full min-w-0 px-3 text-[16px] sm:text-[15px] text-[#101828] tabular-nums bg-transparent focus:outline-none"
           />
           {unit && (
             <span className="px-2.5 flex items-center bg-[#F8FAFC] border-l border-[#DCE3E8] text-[13px] font-medium text-[#475467] whitespace-nowrap shrink-0">
@@ -108,12 +108,12 @@ export const PairedInput: React.FC<PairedInputProps> = ({
   const errId = `${baseId}-err`;
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 min-w-0">
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_minmax(175px,215px)] items-start sm:items-center gap-1.5 sm:gap-3">
-        <span className="text-[14px] font-medium text-[#344054]">{label}</span>
-        <div className="flex items-center gap-1.5">
+        <span className="text-[14px] font-medium text-[#344054] min-w-0">{label}</span>
+        <div className="flex items-center gap-1.5 min-w-0 w-full">
           <div
-            className={`flex-1 flex items-stretch h-11 rounded-[8px] border bg-white overflow-hidden focus-within:ring-2 focus-within:ring-[#087B72]/25 focus-within:border-[#087B72] ${
+            className={`flex-1 min-w-0 flex items-stretch h-11 rounded-[8px] border bg-white overflow-hidden focus-within:ring-2 focus-within:ring-[#087B72]/25 focus-within:border-[#087B72] ${
               errorA ? 'border-[#B42318]' : 'border-[#DCE3E8]'
             }`}
           >
@@ -126,7 +126,7 @@ export const PairedInput: React.FC<PairedInputProps> = ({
               aria-describedby={combinedError ? errId : undefined}
               value={valueA}
               onChange={(e) => onChangeA(e.target.value)}
-              className="w-full min-w-0 px-2.5 text-[14px] text-[#101828] tabular-nums bg-transparent focus:outline-none"
+              className="w-full min-w-0 px-2.5 text-[16px] sm:text-[14px] text-[#101828] tabular-nums bg-transparent focus:outline-none"
             />
             <span className="px-2 flex items-center bg-[#F8FAFC] border-l border-[#DCE3E8] text-[12px] font-medium text-[#475467] shrink-0">
               {unitA}
@@ -136,7 +136,7 @@ export const PairedInput: React.FC<PairedInputProps> = ({
             {separator}
           </span>
           <div
-            className={`flex-1 flex items-stretch h-11 rounded-[8px] border bg-white overflow-hidden focus-within:ring-2 focus-within:ring-[#087B72]/25 focus-within:border-[#087B72] ${
+            className={`flex-1 min-w-0 flex items-stretch h-11 rounded-[8px] border bg-white overflow-hidden focus-within:ring-2 focus-within:ring-[#087B72]/25 focus-within:border-[#087B72] ${
               errorB ? 'border-[#B42318]' : 'border-[#DCE3E8]'
             }`}
           >
@@ -149,7 +149,7 @@ export const PairedInput: React.FC<PairedInputProps> = ({
               aria-describedby={combinedError ? errId : undefined}
               value={valueB}
               onChange={(e) => onChangeB(e.target.value)}
-              className="w-full min-w-0 px-2.5 text-[14px] text-[#101828] tabular-nums bg-transparent focus:outline-none"
+              className="w-full min-w-0 px-2.5 text-[16px] sm:text-[14px] text-[#101828] tabular-nums bg-transparent focus:outline-none"
             />
             <span className="px-2 flex items-center bg-[#F8FAFC] border-l border-[#DCE3E8] text-[12px] font-medium text-[#475467] shrink-0">
               {unitB}
@@ -179,9 +179,9 @@ export const SelectField: React.FC<SelectFieldProps> = ({ label, value, onChange
   const id = useId();
   const hintId = `${id}-hint`;
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 min-w-0">
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_minmax(130px,215px)] items-start sm:items-center gap-1.5 sm:gap-3">
-        <label htmlFor={id} className="text-[14px] font-medium text-[#344054]">
+        <label htmlFor={id} className="text-[14px] font-medium text-[#344054] min-w-0">
           {label}
         </label>
         <select
@@ -189,7 +189,7 @@ export const SelectField: React.FC<SelectFieldProps> = ({ label, value, onChange
           value={value}
           aria-describedby={hint ? hintId : undefined}
           onChange={(e) => onChange(e.target.value)}
-          className="h-11 px-3 rounded-[8px] border border-[#DCE3E8] bg-white text-[14px] text-[#101828] focus:outline-none focus:ring-2 focus:ring-[#087B72]/25 focus:border-[#087B72]"
+          className="h-11 min-w-0 w-full px-3 rounded-[8px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[14px] text-[#101828] focus:outline-none focus:ring-2 focus:ring-[#087B72]/25 focus:border-[#087B72]"
         >
           {options.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -216,9 +216,9 @@ interface SegmentedFieldProps<T extends string> {
 
 export function SegmentedField<T extends string>({ label, value, onChange, options }: SegmentedFieldProps<T>) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-[1fr_minmax(175px,215px)] items-start sm:items-center gap-1.5 sm:gap-3">
-      <span className="text-[14px] font-medium text-[#344054]">{label}</span>
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label={label}>
+    <div className="grid grid-cols-1 sm:grid-cols-[1fr_minmax(175px,215px)] items-start sm:items-center gap-1.5 sm:gap-3 min-w-0">
+      <span className="text-[14px] font-medium text-[#344054] min-w-0">{label}</span>
+      <div className="grid grid-cols-2 gap-2 min-w-0 w-full" role="group" aria-label={label}>
         {options.map((opt) => {
           const active = value === opt.value;
           return (
@@ -227,7 +227,7 @@ export function SegmentedField<T extends string>({ label, value, onChange, optio
               type="button"
               aria-pressed={active}
               onClick={() => onChange(opt.value)}
-              className={`h-11 px-2.5 rounded-[8px] border text-[13px] font-medium whitespace-nowrap truncate transition-colors ${
+              className={`min-h-[44px] px-2.5 rounded-[8px] border text-[13px] font-medium whitespace-nowrap truncate transition-colors cursor-pointer ${
                 active
                   ? 'bg-[#E6F4F3] border-[#087B72] text-[#087B72] font-semibold'
                   : 'bg-white border-[#DCE3E8] text-[#344054] hover:bg-[#F5F7F9]'

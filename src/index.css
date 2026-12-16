@@ -1,8 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource/plus-jakarta-sans/400.css";
-@import "@fontsource/plus-jakarta-sans/500.css";
-@import "@fontsource/plus-jakarta-sans/600.css";
-@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
@@ -18,15 +15,20 @@
     --fm-teal-soft: #E6F4F3;
   }
 
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   html {
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: var(--fm-text);
     background-color: var(--fm-bg);
     font-size: 16px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
-    overflow-x: clip;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -44,7 +46,6 @@
     margin: 0;
     background-color: var(--fm-bg);
     color: var(--fm-text);
-    overflow-x: clip;
   }
 
   .font-mono-num {
@@ -68,7 +69,7 @@ details.fm-faq[open] > summary svg.fm-chevron {
   transform: rotate(180deg);
 }
 
-/* Print stylesheet: hide navigation, form controls, sidebar, ads, and action bars */
+/* Print stylesheet: hide navigation, form controls, sidebar, and action bars */
 @media print {
   @page {
     margin: 14mm;

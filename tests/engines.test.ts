@@ -40,6 +40,13 @@ import {
   calculateCarpetRoll,
   calculateSheetVinyl,
 } from '../src/engines/carpetFinishingEngines';
+import {
+  DEFAULT_PRODUCTION_ORIGIN,
+  getAllIndexablePaths,
+  getRouteSeoMeta,
+  resolveSiteOrigin,
+  validatePublicSiteUrl,
+} from '../src/lib/siteConfig';
 
 test('Units & parsing: fractions, feet+inches, boundaries, rejection', () => {
   assert.equal(parseNumberOrFraction('1/4').value, 0.25);
@@ -704,4 +711,32 @@ test('Tool 24: Multi-Room Flooring Planner worked example', () => {
   assert.equal(res.totalPooledBoxes, 8);
   assert.equal(res.boxesSaved, 1);
   assert.equal(res.dollarsSaved, 50);
+});
+
+test('SEO config: centralized origin fallback, rejection rules, canonical stripping, and 39 indexable paths', () => {
+  assert.equal(DEFAULT_PRODUCTION_ORIGIN, 'https://floormetric.vercel.app');
+  assert.equal(resolveSiteOrigin(undefined), 'https://floormetric.vercel.app');
+  assert.equal(resolveSiteOrigin(''), 'https://floormetric.vercel.app');
+  assert.equal(resolveSiteOrigin('https://floormetric.vercel.app/'), 'https://floormetric.vercel.app');
+
+  assert.equal(validatePublicSiteUrl('http://floormetric.vercel.app').valid, false);
+  assert.equal(validatePublicSiteUrl('https://localhost:3000').valid, false);
+  assert.equal(validatePublicSiteUrl('https://floormetric-git-main.vercel.app').valid, false);
+  assert.equal(validatePublicSiteUrl('https://example.com').valid, false);
+
+  const indexable = getAllIndexablePaths();
+  assert.equal(indexable.length, 39);
+  assert.equal(new Set(indexable).size, 39);
+
+  // Query parameters, fragments, and missing trailing slashes normalize cleanly in canonicalUrl
+  const prefillMeta = getRouteSeoMeta('/flooring-calculator?l=12&w=10#calculator');
+  assert.equal(prefillMeta.canonicalUrl, 'https://floormetric.vercel.app/flooring-calculator/');
+  assert.equal(prefillMeta.robots, 'index, follow');
+  assert.equal(prefillMeta.ogImageUrl, 'https://floormetric.vercel.app/og/flooring-calculator.png');
+
+  const notFoundMeta = getRouteSeoMeta('/non-existent-route/');
+  assert.equal(notFoundMeta.is404, true);
+  assert.equal(notFoundMeta.robots, 'noindex, follow');
+  assert.equal(notFoundMeta.canonicalUrl, '');
+  assert.equal(notFoundMeta.jsonLd, null);
 });

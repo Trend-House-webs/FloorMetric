@@ -135,6 +135,27 @@ export function useToolState<TForm, TResult>(opts: UseToolStateOptions<TForm, TR
     setDeviceStatusMsg('Saved measurement cleared.');
   }, [slug]);
 
+  const applyFormAndSubmit = useCallback(
+    (nextForm: TForm, targetUnit?: UnitSystem) => {
+      const effectiveUnit = targetUnit ?? unitSystem;
+      const nextErrors = validate(nextForm, effectiveUnit);
+      setUnitSystem(effectiveUnit);
+      setForm(nextForm);
+      setErrors(nextErrors);
+      if (!Object.values(nextErrors).some(Boolean)) {
+        const nextRes = compute(nextForm, effectiveUnit);
+        setResult(nextRes);
+        setSubmittedForm(nextForm);
+        setSubmittedUnit(effectiveUnit);
+        setIsStale(false);
+        setLiveAnnouncement(formatAnnouncement(nextRes, effectiveUnit));
+      } else {
+        setIsStale(true);
+      }
+    },
+    [compute, formatAnnouncement, unitSystem, validate]
+  );
+
   return {
     unitSystem,
     form,
@@ -154,5 +175,6 @@ export function useToolState<TForm, TResult>(opts: UseToolStateOptions<TForm, TR
     reset,
     saveDevice,
     clearDevice,
+    applyFormAndSubmit,
   };
 }

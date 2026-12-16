@@ -1215,20 +1215,20 @@ export const TilePatternGeneratorTool: React.FC<CommonToolProps> = ({ tool, onNa
         <>
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-[#101828]">Palette brush & names</span>
-              <div className="flex items-center gap-1">
-                <button type="button" onClick={handleUndo} disabled={!history.length} aria-label="Undo motif edit" className="p-1.5 rounded border border-[#DCE3E8] disabled:opacity-35 cursor-pointer"><Undo2 className="w-3.5 h-3.5" /></button>
-                <button type="button" onClick={handleRedo} disabled={!future.length} aria-label="Redo motif edit" className="p-1.5 rounded border border-[#DCE3E8] disabled:opacity-35 cursor-pointer"><Redo2 className="w-3.5 h-3.5" /></button>
+              <span className="text-[13px] font-semibold text-[#101828]">Palette brush &amp; names</span>
+              <div className="flex items-center gap-1.5">
+                <button type="button" onClick={handleUndo} disabled={!history.length} aria-label="Undo motif edit" className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded border border-[#DCE3E8] disabled:opacity-35 cursor-pointer"><Undo2 className="w-4 h-4" aria-hidden="true" /></button>
+                <button type="button" onClick={handleRedo} disabled={!future.length} aria-label="Redo motif edit" className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded border border-[#DCE3E8] disabled:opacity-35 cursor-pointer"><Redo2 className="w-4 h-4" aria-hidden="true" /></button>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2 min-w-0">
               {form.palette.map((c, idx) => (
-                <div key={c.id} className={`flex items-center gap-1.5 p-1 rounded-[6px] border ${activeColorId === c.id ? 'border-[#087B72] bg-[#E6F4F3]' : 'border-[#DCE3E8]'}`}>
+                <div key={c.id} className={`flex items-center gap-1.5 p-1.5 rounded-[6px] border min-w-0 ${activeColorId === c.id ? 'border-[#087B72] bg-[#E6F4F3]' : 'border-[#DCE3E8]'}`}>
                   <button
                     type="button"
                     aria-label={`Select ${c.name} brush`}
                     onClick={() => setActiveColorId(c.id)}
-                    className="w-7 h-7 rounded border border-[#344054] shrink-0 cursor-pointer"
+                    className="w-9 h-9 rounded border border-[#344054] shrink-0 cursor-pointer"
                     style={{ backgroundColor: c.hex }}
                   />
                   <input
@@ -1239,7 +1239,7 @@ export const TilePatternGeneratorTool: React.FC<CommonToolProps> = ({ tool, onNa
                       const val = e.target.value;
                       state.updateForm((p) => ({ ...p, palette: p.palette.map((x, i) => (i === idx ? { ...x, name: val } : x)) }));
                     }}
-                    className="w-full min-w-0 text-[12px] bg-transparent focus:outline-none"
+                    className="w-full min-w-0 text-[16px] sm:text-[13px] bg-transparent focus:outline-none"
                   />
                 </div>
               ))}
@@ -1247,20 +1247,20 @@ export const TilePatternGeneratorTool: React.FC<CommonToolProps> = ({ tool, onNa
           </div>
 
           <div className="space-y-1.5 pt-1">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-[#101828]">Repeat motif ({form.motifSize} × {form.motifSize})</span>
               <select
                 aria-label="Motif repeat size"
                 value={form.motifSize}
                 onChange={(e) => changeMotifSize(Number(e.target.value))}
-                className="h-8 px-2 rounded border border-[#DCE3E8] text-[12px] bg-white"
+                className="h-11 px-2.5 rounded border border-[#DCE3E8] text-[16px] sm:text-[13px] bg-white"
               >
                 <option value={2}>2 × 2</option>
                 <option value={3}>3 × 3</option>
                 <option value={4}>4 × 4</option>
               </select>
             </div>
-            <div className="inline-grid gap-1 p-2 bg-[#F8FAFC] border border-[#DCE3E8] rounded-[8px]" style={{ gridTemplateColumns: `repeat(${form.motifSize}, minmax(0, 1fr))` }}>
+            <div className="inline-grid gap-1.5 p-2 bg-[#F8FAFC] border border-[#DCE3E8] rounded-[8px]" style={{ gridTemplateColumns: `repeat(${form.motifSize}, minmax(0, 1fr))` }}>
               {form.motifCells.map((row, r) =>
                 row.map((cid, c) => {
                   const colObj = form.palette.find((p) => p.id === cid);
@@ -1270,7 +1270,7 @@ export const TilePatternGeneratorTool: React.FC<CommonToolProps> = ({ tool, onNa
                       type="button"
                       onClick={() => paintCell(r, c)}
                       aria-label={`Motif row ${r + 1} col ${c + 1}: ${colObj?.name || cid}`}
-                      className="w-10 h-10 rounded-[4px] border border-[#344054] cursor-pointer"
+                      className="w-11 h-11 rounded-[4px] border border-[#344054] cursor-pointer"
                       style={{ backgroundColor: colObj?.hex || '#E2E8F0' }}
                     />
                   );

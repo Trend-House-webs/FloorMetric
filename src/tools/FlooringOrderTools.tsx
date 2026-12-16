@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { ToolDefinition, ValidationMap } from '../lib/types';
 import {
@@ -186,6 +186,29 @@ export const FlooringCalculatorTool: React.FC<CommonToolProps> = ({ tool, onNavi
     convertFormUnits: convertFlooringForm,
     formatAnnouncement: (res) => `Need ${res.cartons} cartons costing ${formatCurrency(res.totalCost)}.`,
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.search) return;
+    const params = new URLSearchParams(window.location.search);
+    const l = params.get('l');
+    const w = params.get('w');
+    const cov = params.get('cov');
+    const waste = params.get('waste');
+    if (l && w) {
+      const next: FlooringForm = {
+        ...TOOL02_EXAMPLE,
+        mode: 'dimensions',
+        roomLength: l,
+        roomWidth: w,
+        cartonCoverage: cov || TOOL02_EXAMPLE.cartonCoverage,
+        allowancePct: waste ?? TOOL02_EXAMPLE.allowancePct,
+      };
+      if (!Object.values(validateFlooringForm(next)).some(Boolean)) {
+        state.applyFormAndSubmit(next, 'imperial');
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { form, errors, unitSystem, result, submittedUnit } = state;
   const lUnit = unitSystem === 'imperial' ? 'ft' : 'm';
@@ -1562,7 +1585,7 @@ export const MultiRoomPlannerTool: React.FC<CommonToolProps> = ({ tool, onNaviga
           <div className="space-y-3 pt-2 border-t border-[#DCE3E8]">
             {form.rooms.map((room, idx) => (
               <div key={room.id} className="p-3 border border-[#DCE3E8] rounded-[8px] bg-[#FAFBFD] space-y-2">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 min-w-0">
                   <input
                     type="text"
                     aria-label={`Room ${idx + 1} name`}
@@ -1571,21 +1594,22 @@ export const MultiRoomPlannerTool: React.FC<CommonToolProps> = ({ tool, onNaviga
                       const val = e.target.value;
                       state.updateForm((p) => ({ ...p, rooms: p.rooms.map((x, i) => (i === idx ? { ...x, name: val } : x)) }));
                     }}
-                    className="h-9 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[13px] font-semibold text-[#101828] w-full"
+                    className="h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] font-semibold text-[#101828] flex-1 min-w-0"
                   />
                   <button
                     type="button"
                     aria-label={`Remove ${room.name}`}
                     disabled={form.rooms.length <= 1}
                     onClick={() => state.updateForm((p) => ({ ...p, rooms: p.rooms.filter((_, i) => i !== idx) }))}
-                    className="h-9 w-9 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer shrink-0"
+                    className="h-11 w-11 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer shrink-0 rounded-[6px]"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 min-w-0">
                   <input
                     type="text"
+                    inputMode="decimal"
                     aria-label={`${room.name} area (${aU})`}
                     value={room.area}
                     placeholder={`Area (${aU})`}
@@ -1593,10 +1617,11 @@ export const MultiRoomPlannerTool: React.FC<CommonToolProps> = ({ tool, onNaviga
                       const val = e.target.value;
                       state.updateForm((p) => ({ ...p, rooms: p.rooms.map((x, i) => (i === idx ? { ...x, area: val } : x)) }));
                     }}
-                    className="h-9 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[13px] tabular-nums"
+                    className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
                   />
                   <input
                     type="text"
+                    inputMode="decimal"
                     aria-label={`${room.name} reserve %`}
                     value={room.reservePct}
                     placeholder="Extra %"
@@ -1604,7 +1629,7 @@ export const MultiRoomPlannerTool: React.FC<CommonToolProps> = ({ tool, onNaviga
                       const val = e.target.value;
                       state.updateForm((p) => ({ ...p, rooms: p.rooms.map((x, i) => (i === idx ? { ...x, reservePct: val } : x)) }));
                     }}
-                    className="h-9 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[13px] tabular-nums"
+                    className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
                   />
                   <input
                     type="text"
@@ -1615,7 +1640,7 @@ export const MultiRoomPlannerTool: React.FC<CommonToolProps> = ({ tool, onNaviga
                       const val = e.target.value;
                       state.updateForm((p) => ({ ...p, rooms: p.rooms.map((x, i) => (i === idx ? { ...x, sku: val } : x)) }));
                     }}
-                    className="h-9 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[13px]"
+                    className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px]"
                   />
                   <input
                     type="text"
@@ -1626,10 +1651,11 @@ export const MultiRoomPlannerTool: React.FC<CommonToolProps> = ({ tool, onNaviga
                       const val = e.target.value;
                       state.updateForm((p) => ({ ...p, rooms: p.rooms.map((x, i) => (i === idx ? { ...x, batch: val } : x)) }));
                     }}
-                    className="h-9 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[13px]"
+                    className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px]"
                   />
                   <input
                     type="text"
+                    inputMode="decimal"
                     aria-label={`${room.name} box coverage (${aU})`}
                     value={room.boxCoverage}
                     placeholder={`Box (${aU})`}
@@ -1637,10 +1663,11 @@ export const MultiRoomPlannerTool: React.FC<CommonToolProps> = ({ tool, onNaviga
                       const val = e.target.value;
                       state.updateForm((p) => ({ ...p, rooms: p.rooms.map((x, i) => (i === idx ? { ...x, boxCoverage: val } : x)) }));
                     }}
-                    className="h-9 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[13px] tabular-nums"
+                    className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
                   />
                   <input
                     type="text"
+                    inputMode="decimal"
                     aria-label={`${room.name} price per box ($)`}
                     value={room.pricePerBox}
                     placeholder="$/box"
@@ -1648,7 +1675,7 @@ export const MultiRoomPlannerTool: React.FC<CommonToolProps> = ({ tool, onNaviga
                       const val = e.target.value;
                       state.updateForm((p) => ({ ...p, rooms: p.rooms.map((x, i) => (i === idx ? { ...x, pricePerBox: val } : x)) }));
                     }}
-                    className="h-9 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[13px] tabular-nums"
+                    className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
                   />
                 </div>
                 {(errors[`area_${idx}`] || errors[`cov_${idx}`]) && (

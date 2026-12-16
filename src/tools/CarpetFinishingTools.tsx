@@ -988,8 +988,8 @@ export const FloorLevelingTool: React.FC<CommonToolProps> = ({ tool, onNavigate 
       }
       formContent={
         <>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-[#101828]">Subfloor depth zones</span>
               <button
                 type="button"
@@ -999,54 +999,66 @@ export const FloorLevelingTool: React.FC<CommonToolProps> = ({ tool, onNavigate 
                     zones: [...p.zones, { id: `z-${p.zones.length + 1}`, label: `Zone ${p.zones.length + 1}`, area: '4', depth: '4' }],
                   }))
                 }
-                className="text-[12px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
+                className="min-h-[44px] px-2 text-[13px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add zone
+                <Plus className="w-4 h-4" aria-hidden="true" /> Add zone
               </button>
             </div>
             {form.zones.map((z, idx) => (
-              <div key={z.id} className="grid grid-cols-[1fr_84px_84px_32px] gap-1.5 items-center">
-                <input
-                  type="text"
-                  aria-label={`Zone ${idx + 1} name`}
-                  value={z.label}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, zones: p.zones.map((x, i) => (i === idx ? { ...x, label: val } : x)) }));
-                  }}
-                  className="h-10 px-2 rounded-[6px] border border-[#DCE3E8] text-[13px]"
-                />
-                <input
-                  type="text"
-                  aria-label={`Zone ${idx + 1} area (${au})`}
-                  value={z.area}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, zones: p.zones.map((x, i) => (i === idx ? { ...x, area: val } : x)) }));
-                  }}
-                  placeholder={au}
-                  className={`h-10 px-2 rounded-[6px] border text-[13px] tabular-nums ${errors[`z_area_${idx}`] ? 'border-[#B42318]' : 'border-[#DCE3E8]'}`}
-                />
-                <input
-                  type="text"
-                  aria-label={`Zone ${idx + 1} depth (${du})`}
-                  value={z.depth}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, zones: p.zones.map((x, i) => (i === idx ? { ...x, depth: val } : x)) }));
-                  }}
-                  placeholder={du}
-                  className={`h-10 px-2 rounded-[6px] border text-[13px] tabular-nums ${errors[`z_depth_${idx}`] ? 'border-[#B42318]' : 'border-[#DCE3E8]'}`}
-                />
-                <button
-                  type="button"
-                  aria-label={`Remove zone ${idx + 1}`}
-                  disabled={form.zones.length <= 1}
-                  onClick={() => state.updateForm((p) => ({ ...p, zones: p.zones.filter((_, i) => i !== idx) }))}
-                  className="h-10 w-8 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" aria-hidden="true" />
-                </button>
+              <div key={z.id} className="p-2.5 border border-[#DCE3E8] rounded-[8px] bg-[#FAFBFD] space-y-2 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <input
+                    type="text"
+                    aria-label={`Zone ${idx + 1} name`}
+                    value={z.label}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      state.updateForm((p) => ({ ...p, zones: p.zones.map((x, i) => (i === idx ? { ...x, label: val } : x)) }));
+                    }}
+                    className="flex-1 min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px]"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove zone ${idx + 1}`}
+                    disabled={form.zones.length <= 1}
+                    onClick={() => state.updateForm((p) => ({ ...p, zones: p.zones.filter((_, i) => i !== idx) }))}
+                    className="h-11 w-11 shrink-0 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer rounded-[6px]"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 min-w-0">
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="block text-[11px] font-medium text-[#475467]">Area ({au})</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={`Zone ${idx + 1} area (${au})`}
+                      value={z.area}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        state.updateForm((p) => ({ ...p, zones: p.zones.map((x, i) => (i === idx ? { ...x, area: val } : x)) }));
+                      }}
+                      placeholder={au}
+                      className={`w-full min-w-0 h-11 px-2.5 rounded-[6px] border bg-white text-[16px] sm:text-[13px] tabular-nums ${errors[`z_area_${idx}`] ? 'border-[#B42318]' : 'border-[#DCE3E8]'}`}
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="block text-[11px] font-medium text-[#475467]">Depth ({du})</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={`Zone ${idx + 1} depth (${du})`}
+                      value={z.depth}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        state.updateForm((p) => ({ ...p, zones: p.zones.map((x, i) => (i === idx ? { ...x, depth: val } : x)) }));
+                      }}
+                      placeholder={du}
+                      className={`w-full min-w-0 h-11 px-2.5 rounded-[6px] border bg-white text-[16px] sm:text-[13px] tabular-nums ${errors[`z_depth_${idx}`] ? 'border-[#B42318]' : 'border-[#DCE3E8]'}`}
+                    />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
@@ -1346,8 +1358,8 @@ export const SkirtingBoardTool: React.FC<CommonToolProps> = ({ tool, onNavigate 
           />
           <UnitInput label="Price per board" value={form.pricePerBoard} onChange={(v) => state.updateForm((p) => ({ ...p, pricePerBoard: v }))} unit="$" error={errors.pricePerBoard} />
 
-          <div className="pt-2 border-t border-[#DCE3E8] space-y-2">
-            <div className="flex items-center justify-between">
+          <div className="pt-2 border-t border-[#DCE3E8] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-[#101828]">Wall runs</span>
               <button
                 type="button"
@@ -1357,14 +1369,14 @@ export const SkirtingBoardTool: React.FC<CommonToolProps> = ({ tool, onNavigate 
                     walls: [...p.walls, { id: `w-${p.walls.length + 1}`, label: `Wall ${p.walls.length + 1}`, wallLength: '2.0', hasDoor: false, doorOffset: '0.4', doorWidth: '0.9' }],
                   }))
                 }
-                className="text-[12px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
+                className="min-h-[44px] px-2 text-[13px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add wall
+                <Plus className="w-4 h-4" aria-hidden="true" /> Add wall
               </button>
             </div>
             {form.walls.map((w, idx) => (
-              <div key={w.id} className="p-2.5 border border-[#DCE3E8] rounded-[8px] space-y-2 bg-[#FAFBFD]">
-                <div className="grid grid-cols-[1fr_88px_32px] gap-1.5 items-center">
+              <div key={w.id} className="p-2.5 border border-[#DCE3E8] rounded-[8px] space-y-2 bg-[#FAFBFD] min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <input
                     type="text"
                     aria-label={`Wall ${idx + 1} label`}
@@ -1373,10 +1385,11 @@ export const SkirtingBoardTool: React.FC<CommonToolProps> = ({ tool, onNavigate 
                       const val = e.target.value;
                       state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, label: val } : x)) }));
                     }}
-                    className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] bg-white text-[13px]"
+                    className="flex-1 min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px]"
                   />
                   <input
                     type="text"
+                    inputMode="decimal"
                     aria-label={`Wall ${idx + 1} length (${lu})`}
                     value={w.wallLength}
                     onChange={(e) => {
@@ -1384,19 +1397,19 @@ export const SkirtingBoardTool: React.FC<CommonToolProps> = ({ tool, onNavigate 
                       state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, wallLength: val } : x)) }));
                     }}
                     placeholder={lu}
-                    className={`h-9 px-2 rounded-[6px] border bg-white text-[13px] tabular-nums ${errors[`w_len_${idx}`] ? 'border-[#B42318]' : 'border-[#DCE3E8]'}`}
+                    className={`w-24 min-w-0 h-11 px-2.5 rounded-[6px] border bg-white text-[16px] sm:text-[13px] tabular-nums ${errors[`w_len_${idx}`] ? 'border-[#B42318]' : 'border-[#DCE3E8]'}`}
                   />
                   <button
                     type="button"
                     aria-label={`Remove wall ${idx + 1}`}
                     disabled={form.walls.length <= 1}
                     onClick={() => state.updateForm((p) => ({ ...p, walls: p.walls.filter((_, i) => i !== idx) }))}
-                    className="h-9 w-8 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer"
+                    className="h-11 w-11 shrink-0 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer rounded-[6px]"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
-                <label className="flex items-center gap-2 text-[12px] text-[#344054] cursor-pointer">
+                <label className="flex items-center gap-2 min-h-[36px] text-[13px] text-[#344054] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={w.hasDoor}
@@ -1404,14 +1417,15 @@ export const SkirtingBoardTool: React.FC<CommonToolProps> = ({ tool, onNavigate 
                       const chk = e.target.checked;
                       state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, hasDoor: chk } : x)) }));
                     }}
-                    className="w-3.5 h-3.5 accent-[#087B72]"
+                    className="w-4 h-4 accent-[#087B72]"
                   />
                   <span>Wall includes a doorway opening</span>
                 </label>
                 {w.hasDoor && (
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2 min-w-0">
                     <input
                       type="text"
+                      inputMode="decimal"
                       aria-label={`Wall ${idx + 1} door offset (${lu})`}
                       value={w.doorOffset}
                       onChange={(e) => {
@@ -1419,10 +1433,11 @@ export const SkirtingBoardTool: React.FC<CommonToolProps> = ({ tool, onNavigate 
                         state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, doorOffset: val } : x)) }));
                       }}
                       placeholder={`Offset (${lu})`}
-                      className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] bg-white text-[12px] tabular-nums"
+                      className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
                     />
                     <input
                       type="text"
+                      inputMode="decimal"
                       aria-label={`Wall ${idx + 1} door width (${lu})`}
                       value={w.doorWidth}
                       onChange={(e) => {
@@ -1430,12 +1445,12 @@ export const SkirtingBoardTool: React.FC<CommonToolProps> = ({ tool, onNavigate 
                         state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, doorWidth: val } : x)) }));
                       }}
                       placeholder={`Door width (${lu})`}
-                      className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] bg-white text-[12px] tabular-nums"
+                      className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
                     />
                   </div>
                 )}
                 {(errors[`w_len_${idx}`] || errors[`w_doff_${idx}`] || errors[`w_dw_${idx}`]) && (
-                  <p className="text-[11px] text-[#B42318]">
+                  <p className="text-[12px] text-[#B42318]">
                     {errors[`w_len_${idx}`] || errors[`w_doff_${idx}`] || errors[`w_dw_${idx}`]}
                   </p>
                 )}

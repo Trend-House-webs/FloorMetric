@@ -791,8 +791,8 @@ export const FlooringWasteOptimizerTool: React.FC<CommonToolProps> = ({ tool, on
           <UnitInput label="Saw kerf" value={form.kerf} onChange={(v) => state.updateForm((p) => ({ ...p, kerf: v }))} unit={u} error={errors.kerf} />
           <UnitInput label="Min saved remnant" value={form.minRemnant} onChange={(v) => state.updateForm((p) => ({ ...p, minRemnant: v }))} unit={u} error={errors.minRemnant} />
 
-          <div className="pt-2 border-t border-[#DCE3E8] space-y-2">
-            <div className="flex items-center justify-between">
+          <div className="pt-2 border-t border-[#DCE3E8] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-[#101828]">Required cuts</span>
               <button
                 type="button"
@@ -802,77 +802,83 @@ export const FlooringWasteOptimizerTool: React.FC<CommonToolProps> = ({ tool, on
                     cuts: [...p.cuts, { id: `Cut ${p.cuts.length + 1}`, length: '400', qty: '1', edgeType: 'any' }],
                   }))
                 }
-                className="text-[12px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
+                className="min-h-[44px] px-2 text-[13px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add cut
+                <Plus className="w-4 h-4" aria-hidden="true" /> Add cut
               </button>
             </div>
             {form.cuts.map((c, idx) => (
-              <div key={idx} className="grid grid-cols-[1fr_72px_88px_32px] gap-1.5 items-center">
-                <input
-                  type="text"
-                  aria-label={`Cut ${idx + 1} length (${u})`}
-                  value={c.length}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({
-                      ...p,
-                      cuts: p.cuts.map((x, i) => (i === idx ? { ...x, length: val } : x)),
-                    }));
-                  }}
-                  placeholder={`Len (${u})`}
-                  className="h-10 px-2 rounded-[6px] border border-[#DCE3E8] text-[13px] tabular-nums"
-                />
-                <input
-                  type="text"
-                  aria-label={`Cut ${idx + 1} quantity`}
-                  value={c.qty}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({
-                      ...p,
-                      cuts: p.cuts.map((x, i) => (i === idx ? { ...x, qty: val } : x)),
-                    }));
-                  }}
-                  placeholder="Qty"
-                  className="h-10 px-2 rounded-[6px] border border-[#DCE3E8] text-[13px] tabular-nums"
-                />
-                <select
-                  aria-label={`Cut ${idx + 1} edge`}
-                  value={c.edgeType}
-                  onChange={(e) => {
-                    const val = e.target.value as CutEdgeType;
-                    state.updateForm((p) => ({
-                      ...p,
-                      cuts: p.cuts.map((x, i) => (i === idx ? { ...x, edgeType: val } : x)),
-                    }));
-                  }}
-                  className="h-10 px-1.5 rounded-[6px] border border-[#DCE3E8] text-[12px] bg-white"
-                >
-                  <option value="any">Any edge</option>
-                  <option value="starter">Starter</option>
-                  <option value="end">End</option>
-                </select>
-                <button
-                  type="button"
-                  aria-label={`Remove cut ${idx + 1}`}
-                  disabled={form.cuts.length <= 1}
-                  onClick={() =>
-                    state.updateForm((p) => ({
-                      ...p,
-                      cuts: p.cuts.filter((_, i) => i !== idx),
-                    }))
-                  }
-                  className="h-10 w-8 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" aria-hidden="true" />
-                </button>
+              <div key={idx} className="p-2.5 border border-[#DCE3E8] rounded-[8px] bg-[#FAFBFD] space-y-2 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    aria-label={`Cut ${idx + 1} length (${u})`}
+                    value={c.length}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      state.updateForm((p) => ({
+                        ...p,
+                        cuts: p.cuts.map((x, i) => (i === idx ? { ...x, length: val } : x)),
+                      }));
+                    }}
+                    placeholder={`Length (${u})`}
+                    className="flex-1 min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove cut ${idx + 1}`}
+                    disabled={form.cuts.length <= 1}
+                    onClick={() =>
+                      state.updateForm((p) => ({
+                        ...p,
+                        cuts: p.cuts.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    className="h-11 w-11 shrink-0 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer rounded-[6px]"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 min-w-0">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    aria-label={`Cut ${idx + 1} quantity`}
+                    value={c.qty}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      state.updateForm((p) => ({
+                        ...p,
+                        cuts: p.cuts.map((x, i) => (i === idx ? { ...x, qty: val } : x)),
+                      }));
+                    }}
+                    placeholder="Qty"
+                    className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
+                  />
+                  <select
+                    aria-label={`Cut ${idx + 1} edge`}
+                    value={c.edgeType}
+                    onChange={(e) => {
+                      const val = e.target.value as CutEdgeType;
+                      state.updateForm((p) => ({
+                        ...p,
+                        cuts: p.cuts.map((x, i) => (i === idx ? { ...x, edgeType: val } : x)),
+                      }));
+                    }}
+                    className="w-full min-w-0 h-11 px-2 rounded-[6px] border border-[#DCE3E8] text-[16px] sm:text-[13px] bg-white"
+                  >
+                    <option value="any">Any edge</option>
+                    <option value="starter">Starter</option>
+                    <option value="end">End</option>
+                  </select>
+                </div>
               </div>
             ))}
           </div>
 
-          <div className="pt-2 border-t border-[#DCE3E8] space-y-2">
-            <div className="flex items-center justify-between">
+          <div className="pt-2 border-t border-[#DCE3E8] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-[#101828]">Existing offcuts</span>
               <button
                 type="button"
@@ -882,70 +888,76 @@ export const FlooringWasteOptimizerTool: React.FC<CommonToolProps> = ({ tool, on
                     offcuts: [...p.offcuts, { id: `Inv-${p.offcuts.length + 1}`, length: '400', qty: '1', edgeType: 'any' }],
                   }))
                 }
-                className="text-[12px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
+                className="min-h-[44px] px-2 text-[13px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add offcut
+                <Plus className="w-4 h-4" aria-hidden="true" /> Add offcut
               </button>
             </div>
             {form.offcuts.map((o, idx) => (
-              <div key={idx} className="grid grid-cols-[1fr_72px_88px_32px] gap-1.5 items-center">
-                <input
-                  type="text"
-                  aria-label={`Offcut ${idx + 1} length (${u})`}
-                  value={o.length}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({
-                      ...p,
-                      offcuts: p.offcuts.map((x, i) => (i === idx ? { ...x, length: val } : x)),
-                    }));
-                  }}
-                  placeholder={`Len (${u})`}
-                  className="h-10 px-2 rounded-[6px] border border-[#DCE3E8] text-[13px] tabular-nums"
-                />
-                <input
-                  type="text"
-                  aria-label={`Offcut ${idx + 1} quantity`}
-                  value={o.qty}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({
-                      ...p,
-                      offcuts: p.offcuts.map((x, i) => (i === idx ? { ...x, qty: val } : x)),
-                    }));
-                  }}
-                  placeholder="Qty"
-                  className="h-10 px-2 rounded-[6px] border border-[#DCE3E8] text-[13px] tabular-nums"
-                />
-                <select
-                  aria-label={`Offcut ${idx + 1} edge`}
-                  value={o.edgeType}
-                  onChange={(e) => {
-                    const val = e.target.value as CutEdgeType;
-                    state.updateForm((p) => ({
-                      ...p,
-                      offcuts: p.offcuts.map((x, i) => (i === idx ? { ...x, edgeType: val } : x)),
-                    }));
-                  }}
-                  className="h-10 px-1.5 rounded-[6px] border border-[#DCE3E8] text-[12px] bg-white"
-                >
-                  <option value="any">Any edge</option>
-                  <option value="starter">Starter</option>
-                  <option value="end">End</option>
-                </select>
-                <button
-                  type="button"
-                  aria-label={`Remove offcut ${idx + 1}`}
-                  onClick={() =>
-                    state.updateForm((p) => ({
-                      ...p,
-                      offcuts: p.offcuts.filter((_, i) => i !== idx),
-                    }))
-                  }
-                  className="h-10 w-8 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" aria-hidden="true" />
-                </button>
+              <div key={idx} className="p-2.5 border border-[#DCE3E8] rounded-[8px] bg-[#FAFBFD] space-y-2 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    aria-label={`Offcut ${idx + 1} length (${u})`}
+                    value={o.length}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      state.updateForm((p) => ({
+                        ...p,
+                        offcuts: p.offcuts.map((x, i) => (i === idx ? { ...x, length: val } : x)),
+                      }));
+                    }}
+                    placeholder={`Length (${u})`}
+                    className="flex-1 min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove offcut ${idx + 1}`}
+                    onClick={() =>
+                      state.updateForm((p) => ({
+                        ...p,
+                        offcuts: p.offcuts.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    className="h-11 w-11 shrink-0 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] cursor-pointer rounded-[6px]"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 min-w-0">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    aria-label={`Offcut ${idx + 1} quantity`}
+                    value={o.qty}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      state.updateForm((p) => ({
+                        ...p,
+                        offcuts: p.offcuts.map((x, i) => (i === idx ? { ...x, qty: val } : x)),
+                      }));
+                    }}
+                    placeholder="Qty"
+                    className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
+                  />
+                  <select
+                    aria-label={`Offcut ${idx + 1} edge`}
+                    value={o.edgeType}
+                    onChange={(e) => {
+                      const val = e.target.value as CutEdgeType;
+                      state.updateForm((p) => ({
+                        ...p,
+                        offcuts: p.offcuts.map((x, i) => (i === idx ? { ...x, edgeType: val } : x)),
+                      }));
+                    }}
+                    className="w-full min-w-0 h-11 px-2 rounded-[6px] border border-[#DCE3E8] text-[16px] sm:text-[13px] bg-white"
+                  >
+                    <option value="any">Any edge</option>
+                    <option value="starter">Starter</option>
+                    <option value="end">End</option>
+                  </select>
+                </div>
               </div>
             ))}
           </div>

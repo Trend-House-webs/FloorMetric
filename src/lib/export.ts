@@ -1,5 +1,3 @@
-import { jsPDF } from 'jspdf';
-
 export interface PdfReportData {
   title: string;
   subtitle?: string;
@@ -99,6 +97,7 @@ async function svgToPngDataUrl(svgElement: SVGSVGElement): Promise<{ dataUrl: st
 }
 
 export async function downloadPdfReport(report: PdfReportData): Promise<void> {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
   const pageWidth = 210;
   const margin = 14;

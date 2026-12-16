@@ -819,8 +819,8 @@ export const BacksplashCalculatorTool: React.FC<CommonToolProps> = ({ tool, onNa
       workedExampleDiagram={<BacksplashElevSvg res={computeBacksplashForm(TOOL08_EXAMPLE, 'imperial')} unit="imperial" compact />}
       formContent={
         <>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-[#101828]">Wall runs</span>
               <button
                 type="button"
@@ -830,72 +830,88 @@ export const BacksplashCalculatorTool: React.FC<CommonToolProps> = ({ tool, onNa
                     walls: [...p.walls, { id: `w${Date.now()}`, label: `Wall ${p.walls.length + 1}`, width: '4', height: '2', outlets: '1' }],
                   }))
                 }
-                className="text-[12px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
+                className="min-h-[44px] px-2 text-[13px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add wall
+                <Plus className="w-4 h-4" aria-hidden="true" /> Add wall
               </button>
             </div>
             {form.walls.map((w, idx) => (
-              <div key={w.id} className="grid grid-cols-[1fr_68px_68px_56px_28px] gap-1.5 items-center">
-                <input
-                  type="text"
-                  aria-label={`Wall ${idx + 1} label`}
-                  value={w.label}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, label: val } : x)) }));
-                  }}
-                  className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] text-[12px]"
-                />
-                <input
-                  type="text"
-                  aria-label={`Wall ${idx + 1} width (${lU})`}
-                  value={w.width}
-                  placeholder={`W (${lU})`}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, width: val } : x)) }));
-                  }}
-                  className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] text-[12px] tabular-nums"
-                />
-                <input
-                  type="text"
-                  aria-label={`Wall ${idx + 1} height (${lU})`}
-                  value={w.height}
-                  placeholder={`H (${lU})`}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, height: val } : x)) }));
-                  }}
-                  className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] text-[12px] tabular-nums"
-                />
-                <input
-                  type="text"
-                  aria-label={`Wall ${idx + 1} outlets`}
-                  value={w.outlets}
-                  title="Outlets"
-                  placeholder="Out"
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, outlets: val } : x)) }));
-                  }}
-                  className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] text-[12px] tabular-nums"
-                />
-                <button
-                  type="button"
-                  aria-label={`Remove ${w.label}`}
-                  disabled={form.walls.length <= 1}
-                  onClick={() => state.updateForm((p) => ({ ...p, walls: p.walls.filter((_, i) => i !== idx) }))}
-                  className="h-9 w-7 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+              <div key={w.id} className="p-2.5 border border-[#DCE3E8] rounded-[8px] bg-[#FAFBFD] space-y-2 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <input
+                    type="text"
+                    aria-label={`Wall ${idx + 1} label`}
+                    value={w.label}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, label: val } : x)) }));
+                    }}
+                    className="flex-1 min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px]"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove ${w.label}`}
+                    disabled={form.walls.length <= 1}
+                    onClick={() => state.updateForm((p) => ({ ...p, walls: p.walls.filter((_, i) => i !== idx) }))}
+                    className="h-11 w-11 shrink-0 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] disabled:opacity-30 cursor-pointer rounded-[6px]"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 gap-2 min-w-0">
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="block text-[11px] font-medium text-[#475467]">W ({lU})</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={`Wall ${idx + 1} width (${lU})`}
+                      value={w.width}
+                      placeholder={`W (${lU})`}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, width: val } : x)) }));
+                      }}
+                      className="w-full min-w-0 h-11 px-2 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="block text-[11px] font-medium text-[#475467]">H ({lU})</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={`Wall ${idx + 1} height (${lU})`}
+                      value={w.height}
+                      placeholder={`H (${lU})`}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, height: val } : x)) }));
+                      }}
+                      className="w-full min-w-0 h-11 px-2 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="block text-[11px] font-medium text-[#475467]">Outlets</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      aria-label={`Wall ${idx + 1} outlets`}
+                      value={w.outlets}
+                      title="Outlets"
+                      placeholder="Out"
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        state.updateForm((p) => ({ ...p, walls: p.walls.map((x, i) => (i === idx ? { ...x, outlets: val } : x)) }));
+                      }}
+                      className="w-full min-w-0 h-11 px-2 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
+                    />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-[#DCE3E8]">
-            <div className="flex items-center justify-between">
+          <div className="space-y-2.5 pt-2 border-t border-[#DCE3E8]">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-[#101828]">Window cutouts</span>
               <button
                 type="button"
@@ -905,54 +921,66 @@ export const BacksplashCalculatorTool: React.FC<CommonToolProps> = ({ tool, onNa
                     windows: [...p.windows, { id: `win${Date.now()}`, wallId: p.walls[0]?.id || 'w1', width: '2', height: '2' }],
                   }))
                 }
-                className="text-[12px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
+                className="min-h-[44px] px-2 text-[13px] font-semibold text-[#087B72] inline-flex items-center gap-1 hover:underline cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add window
+                <Plus className="w-4 h-4" aria-hidden="true" /> Add window
               </button>
             </div>
             {form.windows.map((win, idx) => (
-              <div key={win.id} className="grid grid-cols-[1fr_72px_72px_28px] gap-1.5 items-center">
-                <select
-                  aria-label={`Window ${idx + 1} wall`}
-                  value={win.wallId}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, windows: p.windows.map((x, i) => (i === idx ? { ...x, wallId: val } : x)) }));
-                  }}
-                  className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] text-[12px] bg-white"
-                >
-                  {form.walls.map((w) => (
-                    <option key={w.id} value={w.id}>{w.label}</option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  aria-label={`Window ${idx + 1} width (${lU})`}
-                  value={win.width}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, windows: p.windows.map((x, i) => (i === idx ? { ...x, width: val } : x)) }));
-                  }}
-                  className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] text-[12px] tabular-nums"
-                />
-                <input
-                  type="text"
-                  aria-label={`Window ${idx + 1} height (${lU})`}
-                  value={win.height}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    state.updateForm((p) => ({ ...p, windows: p.windows.map((x, i) => (i === idx ? { ...x, height: val } : x)) }));
-                  }}
-                  className="h-9 px-2 rounded-[6px] border border-[#DCE3E8] text-[12px] tabular-nums"
-                />
-                <button
-                  type="button"
-                  aria-label={`Remove window ${idx + 1}`}
-                  onClick={() => state.updateForm((p) => ({ ...p, windows: p.windows.filter((_, i) => i !== idx) }))}
-                  className="h-9 w-7 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
+              <div key={win.id} className="p-2.5 border border-[#DCE3E8] rounded-[8px] bg-[#FAFBFD] space-y-2 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <select
+                    aria-label={`Window ${idx + 1} wall`}
+                    value={win.wallId}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      state.updateForm((p) => ({ ...p, windows: p.windows.map((x, i) => (i === idx ? { ...x, wallId: val } : x)) }));
+                    }}
+                    className="flex-1 min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] text-[16px] sm:text-[13px] bg-white"
+                  >
+                    {form.walls.map((w) => (
+                      <option key={w.id} value={w.id}>{w.label}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    aria-label={`Remove window ${idx + 1}`}
+                    onClick={() => state.updateForm((p) => ({ ...p, windows: p.windows.filter((_, i) => i !== idx) }))}
+                    className="h-11 w-11 shrink-0 inline-flex items-center justify-center text-[#667085] hover:text-[#B42318] cursor-pointer rounded-[6px]"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 min-w-0">
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="block text-[11px] font-medium text-[#475467]">Width ({lU})</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={`Window ${idx + 1} width (${lU})`}
+                      value={win.width}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        state.updateForm((p) => ({ ...p, windows: p.windows.map((x, i) => (i === idx ? { ...x, width: val } : x)) }));
+                      }}
+                      className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="block text-[11px] font-medium text-[#475467]">Height ({lU})</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={`Window ${idx + 1} height (${lU})`}
+                      value={win.height}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        state.updateForm((p) => ({ ...p, windows: p.windows.map((x, i) => (i === idx ? { ...x, height: val } : x)) }));
+                      }}
+                      className="w-full min-w-0 h-11 px-2.5 rounded-[6px] border border-[#DCE3E8] bg-white text-[16px] sm:text-[13px] tabular-nums"
+                    />
+                  </div>
+                </div>
               </div>
             ))}
           </div>

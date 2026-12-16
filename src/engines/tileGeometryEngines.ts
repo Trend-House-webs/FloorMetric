@@ -27,6 +27,7 @@ export function polygonArea(pts: Point2D[]): number {
  * Sutherland-Hodgman polygon clipping against axis-aligned rectangle [minX, maxX] x [minY, maxY].
  */
 export function clipPolygonToRect(pts: Point2D[], minX: number, minY: number, maxX: number, maxY: number): Point2D[] {
+  const EPS = 1e-6;
   const clipEdge = (
     poly: Point2D[],
     inside: (p: Point2D) => boolean,
@@ -50,11 +51,63 @@ export function clipPolygonToRect(pts: Point2D[], minX: number, minY: number, ma
   };
 
   let res = pts;
-  res = clipEdge(res, (p) => p.x >= minX, (a, b) => ({ x: minX, y: a.y + ((minX - a.x) * (b.y - a.y)) / (b.x - a.x) }));
-  res = clipEdge(res, (p) => p.x <= maxX, (a, b) => ({ x: maxX, y: a.y + ((maxX - a.x) * (b.y - a.y)) / (b.x - a.x) }));
-  res = clipEdge(res, (p) => p.y >= minY, (a, b) => ({ x: a.x + ((minY - a.y) * (b.x - a.x)) / (b.y - a.y), y: minY }));
-  res = clipEdge(res, (p) => p.y <= maxY, (a, b) => ({ x: a.x + ((maxY - a.y) * (b.x - a.x)) / (b.y - a.y), y: maxY }));
-  return res;
+  res = clipEdge(
+    res,
+    (p) => p.x >= minX - EPS,
+    (a, b) => {
+      const dx = b.x - a.x;
+      const t = Math.abs(dx) < 1e-9 ? 0 : (minX - a.x) / dx;
+      return { x: minX, y: a.y + t * (b.y - a.y) };
+    }
+  );
+  res = clipEdge(
+    res,
+    (p) => p.x <= maxX + EPS,
+    (a, b) => {
+      const dx = b.x - a.x;
+      const t = Math.abs(dx) < 1e-9 ? 0 : (maxX - a.x) / dx;
+      return { x: maxX, y: a.y + t * (b.y - a.y) };
+    }
+  );
+  res = clipEdge(
+    res,
+    (p) => p.y >= minY - EPS,
+    (a, b) => {
+      const dy = b.y - a.y;
+      const t = Math.abs(dy) < 1e-9 ? 0 : (minY - a.y) / dy;
+      return { x: a.x + t * (b.x - a.x), y: minY };
+    }
+  );
+  res = clipEdge(
+    res,
+    (p) => p.y <= maxY + EPS,
+    (a, b) => {
+      const dy = b.y - a.y;
+      const t = Math.abs(dy) < 1e-9 ? 0 : (maxY - a.y) / dy;
+      return { x: a.x + t * (b.x - a.x), y: maxY };
+    }
+  );
+
+  // Clamp near-boundary values and deduplicate consecutive vertices
+  const deduped: Point2D[] = [];
+  for (const raw of res) {
+    const p: Point2D = {
+      x: Math.abs(raw.x - minX) < EPS ? minX : Math.abs(raw.x - maxX) < EPS ? maxX : raw.x,
+      y: Math.abs(raw.y - minY) < EPS ? minY : Math.abs(raw.y - maxY) < EPS ? maxY : raw.y,
+    };
+    const prev = deduped[deduped.length - 1];
+    if (!prev || Math.hypot(p.x - prev.x, p.y - prev.y) > 1e-4) {
+      deduped.push(p);
+    }
+  }
+  if (deduped.length > 1) {
+    const first = deduped[0];
+    const last = deduped[deduped.length - 1];
+    if (Math.hypot(first.x - last.x, first.y - last.y) <= 1e-4) {
+      deduped.pop();
+    }
+  }
+  return deduped;
 }
 
 function rectsOverlap(a: Rect2D, b: Rect2D): boolean {
